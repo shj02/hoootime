@@ -3,30 +3,30 @@
     "rooms": {
       "$city": {
         "players": {
-          ".read": "auth != null && $city.matches(/^(seoul|nyc)$/)",
+          ".read": "auth != null && $city.matches(/^(seoul|namsan|nyc|liberty|akiba|shibuya|shanghai|wall)$/)",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid && $city.matches(/^(seoul|nyc)$/)",
+            ".write": "auth != null && auth.uid === $uid && $city.matches(/^(seoul|namsan|nyc|liberty|akiba|shibuya|shanghai|wall)$/)",
             ".validate": "newData.hasChildren(['nick', 'color', 'x', 'z'])",
             "nick": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10" },
             "color": { ".validate": "newData.isNumber()" },
             "x": { ".validate": "newData.isNumber() && newData.val() > -60 && newData.val() < 60" },
             "z": { ".validate": "newData.isNumber() && newData.val() > -60 && newData.val() < 60" },
             "ry": { ".validate": "newData.isNumber()" },
-            "item": { ".validate": "newData.isString() && newData.val().matches(/^(smoke|bubble|coffee)$/)" },
+            "item": { ".validate": "newData.isString() && newData.val().matches(/^(smoke|lollipop|bubble|coffee)$/)" },
             "act": { ".validate": "newData.isNumber()" },
             "t": { ".validate": "newData.isNumber()" },
             "$other": { ".validate": false }
           }
         },
         "circles": {
-          ".read": "auth != null && $city.matches(/^(seoul|nyc)$/)",
+          ".read": "auth != null && $city.matches(/^(seoul|namsan|nyc|liberty|akiba|shibuya|shanghai|wall)$/)",
           "$cid": {
-            ".write": "auth != null && $city.matches(/^(seoul|nyc)$/)",
+            ".write": "auth != null && $city.matches(/^(seoul|namsan|nyc|liberty|akiba|shibuya|shanghai|wall)$/)",
             ".validate": "newData.hasChildren(['cx', 'cz', 'item'])",
             "cx": { ".validate": "newData.isNumber()" },
             "cz": { ".validate": "newData.isNumber()" },
             "base": { ".validate": "newData.isNumber()" },
-            "item": { ".validate": "newData.isString() && newData.val().matches(/^(smoke|bubble)$/)" },
+            "item": { ".validate": "newData.isString() && newData.val().matches(/^(smoke|lollipop|bubble)$/)" },
             "t": { ".validate": "newData.isNumber()" },
             "slots": {
               "$slot": { ".validate": "$slot.matches(/^s[0-2]$/) && newData.isString() && newData.val().length < 64" }

@@ -551,40 +551,107 @@ function buildNamsan(W){
 }
 
 function buildLiberty(W){
-  const S=W.scene;W.fogFar=240;
-  const water=add(S,new THREE.PlaneGeometry(700,700),mat(0x3f7fa6,{roughness:.25,metalness:.1}),0,-.6,0);water.rotation.x=-Math.PI/2;water.castShadow=water.receiveShadow=false;
-  const isl=add(S,new THREE.CylinderGeometry(36,37,1,56),mat(0x8fbf84,{roughness:1}),0,-.5,-12);isl.castShadow=false;W.groundMeshes.push(isl);
-  const tt=tileTex('#d8d2c6','rgba(110,100,85,.22)',4);tt.repeat.set(11,16);
-  const plaza=add(S,new THREE.PlaneGeometry(24,32),new THREE.MeshStandardMaterial({map:tt,roughness:.95}),0,.01,6);plaza.rotation.x=-Math.PI/2;plaza.castShadow=false;W.groundMeshes.push(plaza);
-  boxCity(S,170,()=>[rnd(-170,170),rnd(-200,-150),-.6,Math.random()<.15?rnd(50,95):rnd(10,45)],0x56617c);
-  // star fort + pedestal
-  const base=new THREE.Group();base.position.set(0,0,-40);base.scale.setScalar(.62);S.add(base);
-  const gran=mat(0xcfc8b8,{roughness:.95});
-  for(const r of[0,Math.PI/4]){const b=add(base,new THREE.BoxGeometry(14,3,14),gran,0,1.5,0);b.rotation.y=r;}
-  add(base,new THREE.BoxGeometry(7.5,2,7.5),gran,0,4,0);
-  add(base,new THREE.BoxGeometry(6,8,6),mat(0xd6cfbf,{roughness:.9}),0,9,0);
-  add(base,new THREE.BoxGeometry(6.8,.8,6.8),gran,0,13.4,0);
-  add(base,new THREE.BoxGeometry(5,1.2,5),gran,0,14.4,0);
-  // the statue, simplified
-  const cu=mat(0x6fae96,{roughness:.75,emissive:0x5fa58a,emissiveIntensity:0}),st=new THREE.Group();
-  W.onPhase=ph=>{cu.emissiveIntensity=ph==='day'?0:ph==='dusk'?.25:.55;};st.position.set(0,15,0);base.add(st);
-  add(st,new THREE.CylinderGeometry(1.5,2.3,9,20),cu,0,4.5,0);
-  add(st,new THREE.CylinderGeometry(1.2,1.5,2.8,16),cu,0,10.3,0);
-  add(st,new THREE.CylinderGeometry(.45,.5,1,12),cu,0,12.1,0);
-  add(st,new THREE.SphereGeometry(.95,20,16),cu,0,13.2,0);
-  for(let i=0;i<7;i++){const th=(i-3)*.42,d=new V(Math.sin(th),.55,Math.cos(th)).normalize(),sp=add(st,new THREE.ConeGeometry(.16,1.3,8),cu);sp.position.set(d.x*1.2,13.5+d.y*1.2,d.z*1.2);sp.quaternion.setFromUnitVectors(new V(0,1,0),d);}
-  limb(st,new V(1.1,11.2,0),new V(1.6,16.3,.3),.38,cu);
-  add(st,new THREE.CylinderGeometry(.38,.26,.9,12),mat(0xcaa64a,{roughness:.4,metalness:.5}),1.62,16.8,.3);
-  const flame=add(st,new THREE.ConeGeometry(.42,1,14),mat(0xffd36a,{emissive:0xffb020,emissiveIntensity:1.2}),1.62,17.7,.3);
-  limb(st,new V(-1.1,11,0),new V(-1.4,9.6,.9),.34,cu);
-  const tab=add(st,new THREE.BoxGeometry(1.2,1.9,.35),cu,-1.45,9.9,1.05);tab.rotation.z=.3;
-  for(const s of[-1,1])for(let z=-3;z<=22;z+=5)roundTree(S,s*13.5,z,rnd(1.3,1.7),pick([0x7cb87d,0x8fc98c]));
-  bench(S,-7.5,4,Math.PI/2,0x6b7a8f,1.4);bench(S,7.5,10,-Math.PI/2,0x6b7a8f,1.4);W.obstacles.push({x:-7.5,z:4,r:.95},{x:7.5,z:10,r:.95});
+  const S=W.scene;W.fogFar=330;
+  const water=add(S,new THREE.PlaneGeometry(900,900),mat(0x3f7fa6,{roughness:.22,metalness:.15}),0,-1.2,0);water.rotation.x=-Math.PI/2;water.castShadow=water.receiveShadow=false;
+  // island lawn, seawall and the stone promenade along the water
+  const lawn=add(S,new THREE.PlaneGeometry(130,140),mat(0x7fb36f,{roughness:1}),0,0,-48);lawn.rotation.x=-Math.PI/2;lawn.castShadow=false;W.groundMeshes.push(lawn);
+  add(S,new THREE.BoxGeometry(130,1.4,1.2),mat(0x8a8478,{roughness:.95}),0,-.6,22.4).castShadow=false;
+  const promT=tileTex('#c9b8a8','rgba(90,70,60,.3)',6);promT.repeat.set(40,4);
+  const prom=add(S,new THREE.PlaneGeometry(130,10),new THREE.MeshStandardMaterial({map:promT,roughness:.92}),0,.02,17);prom.rotation.x=-Math.PI/2;prom.castShadow=false;
+  const pathT=tileTex('#d8d2c6','rgba(110,100,85,.25)',4);pathT.repeat.set(3,30);
+  const path=add(S,new THREE.PlaneGeometry(8,74),new THREE.MeshStandardMaterial({map:pathT,roughness:.95}),0,.015,-25);path.rotation.x=-Math.PI/2;path.castShadow=false;
+  // railing along the water
+  const rail=mat(0x2f3a36,{roughness:.5,metalness:.5});
+  add(S,new THREE.BoxGeometry(80,.08,.08),rail,0,1.05,21.6);add(S,new THREE.BoxGeometry(80,.06,.06),rail,0,.55,21.6);
+  for(let x=-40;x<=40;x+=2)add(S,new THREE.CylinderGeometry(.04,.05,1.1,6),rail,x,.55,21.6).castShadow=false;
+
+  /* ---------- the statue on its star fort and pedestal ---------- */
+  const SC=1,G=new THREE.Group();G.position.set(0,0,-90);G.scale.setScalar(SC);S.add(G);
+  const fortT=tileTex('#8f897e','rgba(50,45,40,.35)',8);fortT.repeat.set(.12,.12);
+  const star=new THREE.Shape();for(let i=0;i<22;i++){const a=i/22*TAU-Math.PI/2,r=i%2?12:17;const px=Math.cos(a)*r,py=Math.sin(a)*r;i?star.lineTo(px,py):star.moveTo(px,py);}star.closePath();
+  const sg=new THREE.ExtrudeGeometry(star,{depth:4.2,bevelEnabled:false});sg.rotateX(-Math.PI/2);
+  const fort=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:fortT,roughness:.95}));fort.castShadow=fort.receiveShadow=true;G.add(fort);
+  const white=mat(0xe8e4dc,{roughness:.85}),pedT=tileTex('#c7bead','rgba(80,70,60,.35)',6);pedT.repeat.set(2,3);const ped=new THREE.MeshStandardMaterial({map:pedT,roughness:.9});
+  add(G,new THREE.BoxGeometry(19,1.6,17),white,0,5,0);add(G,new THREE.BoxGeometry(15,1.6,14),white,0,6.6,0);
+  for(let i=0;i<6;i++)add(G,new THREE.BoxGeometry(6-i*.5,.3,1.2),white,0,4.35+i*.6,9.1-i*.55); // front steps
+  add(G,new THREE.BoxGeometry(11.5,4,11.5),ped,0,9.4,0);
+  for(let i=0;i<9;i++)add(G,new THREE.CylinderGeometry(.5,.5,.2,16),mat(0xb3ab9c),-4+i,10.6,5.8).rotation.x=Math.PI/2; // carved discs
+  add(G,new THREE.BoxGeometry(9.8,9.6,9.8),ped,0,16.2,0);
+  add(G,new THREE.BoxGeometry(10.4,.7,10.4),white,0,21.3,0);
+  add(G,new THREE.BoxGeometry(8.8,4,8.8),ped,0,23.6,0);
+  const recess=mat(0x6e675c,{roughness:.9});
+  for(const [nx,nz] of[[0,1],[0,-1],[1,0],[-1,0]]){for(let k=-1;k<=1;k++){const ox=nz?k*2.2:nx*4.45,oz=nz?nz*4.45:k*2.2;add(G,new THREE.BoxGeometry(nz?1.5:.2,3,nz?.2:1.5),recess,ox,23.6,oz);}
+    for(let k=-1.5;k<=1.5;k++){const ox=nz?k*2.2:nx*4.6,oz=nz?nz*4.6:k*2.2;add(G,new THREE.CylinderGeometry(.22,.25,3.4,10),white,ox,23.6,oz);}}
+  add(G,new THREE.BoxGeometry(10.2,.8,10.2),white,0,26,0);
+  for(let k=-4.6;k<=4.6;k+=.8)for(const s of[-1,1]){add(G,new THREE.BoxGeometry(.18,.7,.18),white,k,26.75,s*4.9);add(G,new THREE.BoxGeometry(.18,.7,.18),white,s*4.9,26.75,k);}
+  add(G,new THREE.BoxGeometry(7.6,2.6,7.6),ped,0,27.7,0);
+  const cu=mat(0x72b9a3,{roughness:.7,emissive:0x5fa58a,emissiveIntensity:0});
+  add(G,new THREE.BoxGeometry(6,.8,6),cu,0,29.4,0);
+  const st=new THREE.Group();st.position.y=29.8;G.add(st);
+  // draped robe: a lathe with folds pressed into it
+  const prof=[[2.5,0],[2.3,1],[2.05,3],[1.85,5.5],[1.62,8],[1.52,9.6],[1.72,11.6],[1.62,12.9],[1.08,13.9],[.55,14.5],[0,14.6]].map(([r,y])=>new THREE.Vector2(r,y));
+  const robeG=new THREE.LatheGeometry(prof,40);const rp=robeG.attributes.position;
+  for(let i=0;i<rp.count;i++){const x=rp.getX(i),z=rp.getZ(i),y=rp.getY(i),a=Math.atan2(z,x),k=1+Math.sin(a*9+y*.35)*.045*(1-y/15);rp.setX(i,x*k);rp.setZ(i,z*k*.88);}robeG.computeVertexNormals();
+  const robe=new THREE.Mesh(robeG,cu);robe.castShadow=robe.receiveShadow=true;st.add(robe);
+  const drape=add(st,new THREE.SphereGeometry(1.3,20,14),cu,-.6,12.2,.4);drape.scale.set(1.2,1.6,.7);drape.rotation.z=.5;
+  add(st,new THREE.CylinderGeometry(.42,.5,1,14),cu,0,14.9,0);
+  const head=add(st,new THREE.SphereGeometry(.95,24,18),cu,0,16,.05);head.scale.set(.92,1.08,.95);
+  add(st,new THREE.SphereGeometry(.2,10,8),cu,0,15.9,.92);
+  add(st,new THREE.TorusGeometry(.88,.16,8,28),cu,0,16.55,0).rotation.x=Math.PI/2;
+  for(let i=0;i<7;i++){const th=(i-3)*.36,d=new V(Math.sin(th),.42,Math.cos(th)).normalize(),sp=add(st,new THREE.ConeGeometry(.17,1.9,8),cu);sp.position.set(d.x*1.55,16.7+d.y*1.4,d.z*1.55);sp.quaternion.setFromUnitVectors(new V(0,1,0),d);}
+  // raised right arm with the torch
+  limb(st,new V(1.25,13.6,0),new V(1.6,17,.25),.55,cu);limb(st,new V(1.6,17,.25),new V(1.7,20.2,.15),.42,cu);
+  const sleeve=add(st,new THREE.ConeGeometry(.9,2.4,16),cu,1.35,14.3,.05);sleeve.rotation.z=.15;
+  add(st,new THREE.SphereGeometry(.42,14,10),cu,1.7,20.3,.15);
+  add(st,new THREE.CylinderGeometry(.28,.36,1.8,14),cu,1.72,21.3,.15);
+  add(st,new THREE.CylinderGeometry(.95,.55,.7,20),cu,1.72,22.4,.15);
+  add(st,new THREE.TorusGeometry(1,.08,6,24),cu,1.72,22.8,.15).rotation.x=Math.PI/2;
+  const gold=mat(0xe0b040,{roughness:.3,metalness:.6,emissive:0xffb020,emissiveIntensity:.4});
+  const flame=add(st,new THREE.LatheGeometry([[0,0],[.5,.15],[.62,.55],[.45,1.05],[.18,1.45],[0,1.6]].map(([r,y])=>new THREE.Vector2(r,y)),18),gold,1.72,22.8,.15);
+  // left arm cradling the tablet
+  limb(st,new V(-1.25,13.2,0),new V(-1.55,11.4,.6),.5,cu);limb(st,new V(-1.55,11.4,.6),new V(-1.45,10.9,1.4),.4,cu);
+  const tab=add(st,new THREE.BoxGeometry(1.5,2.6,.4),cu,-1.85,11.6,1.15);tab.rotation.set(.12,0,.28);
+
+  /* ---------- the waterfront promenade ---------- */
   const glow=mat(0xfff1c4,{emissive:0xffd27a,emissiveIntensity:1});W.lampMats=[glow];
-  [[-5,0],[5,0],[-5,12],[5,12]].forEach(([x,z])=>{streetLamp(S,x,z,glow);W.obstacles.push({x,z,r:.3});});
-  [[-5,0],[5,12]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffd08a,0,13,2);l.position.set(x,3,z);S.add(l);W.lamps.push(l);});
-  W.tick=t=>{flame.scale.set(1,1+Math.sin(t*9)*.08,1);};
-  W.bounds=[-11,11,-8.6,21];
+  const greenPole=mat(0x24443a,{roughness:.5,metalness:.4});
+  const lamp=(x,z)=>{const g=new THREE.Group();g.position.set(x,0,z);S.add(g);add(g,new THREE.CylinderGeometry(.16,.22,.6,10),greenPole,0,.3,0);add(g,new THREE.CylinderGeometry(.07,.1,3.4,10),greenPole,0,2.3,0);
+    add(g,new THREE.CylinderGeometry(.28,.18,.5,8),glow,0,4.2,0);add(g,new THREE.ConeGeometry(.34,.3,8),greenPole,0,4.6,0);W.obstacles.push({x,z,r:.3});};
+  for(let x=-31.5;x<=31.5;x+=9)lamp(x,13.2);
+  for(let z=6;z>=-52;z-=9.5){lamp(-4.8,z);lamp(4.8,z);}
+  for(const x of[-27,-13.5,13.5,27]){bench(S,x,14.6,Math.PI,0x7a5a3a,1.4);W.obstacles.push({x,z:14.6,r:.95});}
+  for(const s of[-1,1])for(let z=4;z>=-54;z-=7)roundTree(S,s*(9+rnd(0,1.5)),z,rnd(1.6,2.1),pick([0x5f9a62,0x6fae6c,0x4f8a58]));
+  for(const [x,z] of[[-22,-8],[-28,-2],[-18,-20],[22,-6],[28,-16],[18,-24],[-34,8],[34,6]])roundTree(S,x,z,rnd(1.8,2.4),pick([0x5f9a62,0x4f8a58]));
+  // coin binoculars at the railing
+  const viewer=(x)=>{const g=new THREE.Group();g.position.set(x,0,20.6);S.add(g);const m=mat(0x2f6b4a,{roughness:.4,metalness:.5});
+    add(g,new THREE.CylinderGeometry(.08,.1,1.1,8),m,0,.55,0);add(g,new THREE.BoxGeometry(.5,.4,.6),m,0,1.25,0);for(const s of[-1,1]){const l=add(g,new THREE.CylinderGeometry(.09,.09,.3,10),mat(0x1b1b22),s*.12,1.3,.4);l.rotation.x=Math.PI/2;}W.obstacles.push({x,z:20.6,r:.4});};
+  [-20,-7,7,20].forEach(viewer);
+  // flag
+  const flagTex=(()=>{const c=document.createElement('canvas');c.width=190;c.height=100;const x=c.getContext('2d');for(let i=0;i<13;i++){x.fillStyle=i%2?'#ffffff':'#b22234';x.fillRect(0,i*100/13,190,100/13+.5);}
+    x.fillStyle='#3c3b6e';x.fillRect(0,0,76,54);x.fillStyle='#fff';for(let r=0;r<9;r++)for(let k=0;k<(r%2?5:6);k++){x.beginPath();x.arc(7+k*12.5+(r%2?6:0),5+r*5.4,1.6,0,TAU);x.fill();}return new THREE.CanvasTexture(c);})();
+  add(S,new THREE.CylinderGeometry(.07,.1,11,10),mat(0xe9e9ee,{metalness:.4}),7.5,5.5,9);W.obstacles.push({x:7.5,z:9,r:.3});
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.4,8,1),new THREE.MeshStandardMaterial({map:flagTex,side:THREE.DoubleSide,roughness:.8}));flag.position.set(8.85,10.2,9);S.add(flag);
+  // welcome sign
+  add(S,new THREE.BoxGeometry(3.6,1.4,.2),mat(0x2f3a36),-6.8,1.4,10);add(S,new THREE.BoxGeometry(.12,.8,.12),rail,-6.8,.4,10);
+  const sgn=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.2),new THREE.MeshBasicMaterial({map:signTex('LIBERTY ISLAND','#2f3a36','#f4efe2',512,180)}));sgn.position.set(-6.8,1.4,10.11);S.add(sgn);W.obstacles.push({x:-6.8,z:10,r:.4});
+  // ferry at the dock and seagulls
+  const ferry=new THREE.Group();ferry.position.set(34,-1.2,32);ferry.rotation.y=.2;S.add(ferry);
+  add(ferry,new THREE.BoxGeometry(18,2,5),mat(0xf4f4f6),0,1,0);add(ferry,new THREE.BoxGeometry(18.05,.5,5.05),mat(0x1f4fa0),0,.6,0);
+  add(ferry,new THREE.BoxGeometry(14,1.8,4.4),mat(0xffffff),0,2.9,0);add(ferry,new THREE.BoxGeometry(14.05,.8,4.45),mat(0x2b3550,{roughness:.2}),0,3,0);
+  add(ferry,new THREE.BoxGeometry(9,1.5,4),mat(0xffffff),-1,4.6,0);add(ferry,new THREE.BoxGeometry(9.05,.6,4.05),mat(0x2b3550,{roughness:.2}),-1,4.7,0);
+  const gullM=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});const gulls=[];
+  for(let i=0;i<6;i++){const g=new THREE.Group();for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(.9,.22),gullM);w.position.x=s*.42;w.userData.s=s;g.add(w);}S.add(g);g.userData={r:rnd(14,30),h:rnd(9,16),sp:rnd(.15,.3),ph:rnd(0,TAU),cz:rnd(-20,10)};gulls.push(g);}
+  // Manhattan across the water, with one tall tower
+  boxCity(S,170,()=>[rnd(-260,-30),rnd(-260,-200),-1.2,Math.random()<.15?rnd(50,95):rnd(10,45)],0x56617c);
+  const wtc=add(S,new THREE.CylinderGeometry(4,9,110,4),mat(0x7c95b4,{roughness:.25,metalness:.4}),-120,54,-230);wtc.rotation.y=Math.PI/4;wtc.castShadow=false;
+  add(S,new THREE.CylinderGeometry(.3,.5,30,8),mat(0xcfd6e0),-120,124,-230).castShadow=false;
+  W.lamps=[];[[0,6,8],[0,8,-40]].forEach(([x,y,z])=>{const l=new THREE.PointLight(0xffd08a,0,22,2);l.position.set(x,y,z);S.add(l);W.lamps.push(l);});
+  W.onPhase=ph=>{cu.emissiveIntensity=ph==='day'?0:ph==='dusk'?.2:.45;gold.emissiveIntensity=ph==='day'?.4:1.4;};
+  const fp=flag.geometry.attributes.position,fx0=Float32Array.from(fp.array);
+  W.tick=t=>{flame.scale.set(1,1+Math.sin(t*7)*.05,1);
+    gulls.forEach(g=>{const u=g.userData,a=t*u.sp+u.ph;g.position.set(Math.cos(a)*u.r,u.h+Math.sin(t+u.ph)*.6,u.cz+Math.sin(a)*u.r*.6);g.rotation.y=-a;g.children.forEach(w=>{w.rotation.z=w.userData.s*Math.sin(t*6+u.ph)*.5;});});
+    for(let i=0;i<fp.count;i++){const x0=fx0[i*3];fp.setZ(i,Math.sin(t*4+x0*2.2)*.12*(x0+1.3));}fp.needsUpdate=true;};
+  W.bounds=[-24,24,-56,21];
 }
 
 function buildAkiba(W){
@@ -905,7 +972,7 @@ const CITIES={
   seoul:{name:'서울 · 광화문',sub:'경복궁 광화문 앞마당',tz:'Asia/Seoul',build:buildSeoul,start:[0,9],yaw:0},
   namsan:{name:'서울 · 남산타워',sub:'N서울타워 아래 사랑의 자물쇠 광장',tz:'Asia/Seoul',build:buildNamsan,start:[0,13],yaw:0},
   nyc:{name:'뉴욕 · 타임스퀘어',sub:'빨간 계단 앞 광장',tz:'America/New_York',build:buildNYC,start:[0,12],yaw:0,pitch:.2},
-  liberty:{name:'뉴욕 · 자유의 여신상',sub:'리버티섬 여신상 앞 광장',tz:'America/New_York',build:buildLiberty,start:[0,13],yaw:0},
+  liberty:{name:'뉴욕 · 자유의 여신상',sub:'리버티섬 물가 산책로',tz:'America/New_York',build:buildLiberty,start:[0,11],yaw:0,pitch:.14},
   akiba:{name:'도쿄 · 아키하바라',sub:'간판 가득한 전자상가 큰길',tz:'Asia/Tokyo',build:buildAkiba,start:[3,13],yaw:.5,pitch:.2},
   shibuya:{name:'도쿄 · 시부야 스크램블',sub:'사방에서 건너는 교차로 한가운데',tz:'Asia/Tokyo',build:buildShibuya,start:[0,14],yaw:0},
   shanghai:{name:'상하이 · 와이탄',sub:'황푸강 건너 루자쭈이 스카이라인',tz:'Asia/Shanghai',build:buildShanghai,start:[0,9],yaw:0},

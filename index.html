@@ -655,63 +655,103 @@ function buildShanghai(W){
 
 function buildShibuya(W){
   const S=W.scene;W.fogFar=200;
-  const road=add(S,new THREE.PlaneGeometry(240,240),mat(0x3f3e46,{roughness:.95}),0,0,0);road.rotation.x=-Math.PI/2;road.castShadow=false;W.groundMeshes.push(road);
-  // corner sidewalks
-  const walkM=mat(0x8a8592,{roughness:.9});
-  for(const sx of[-1,1])for(const sz of[-1,1]){const w=add(S,new THREE.PlaneGeometry(40,40),walkM,sx*35,.01,sz*35);w.rotation.x=-Math.PI/2;w.castShadow=false;}
-  // zebra crossings: four sides plus the two diagonals
+  const R=10,SW=15; // R: half-width of the crossing, SW: where the building fronts start
+  const road=add(S,new THREE.PlaneGeometry(260,260),mat(0x3f3e46,{roughness:.95}),0,0,0);road.rotation.x=-Math.PI/2;road.castShadow=false;W.groundMeshes.push(road);
+  // red-brick sidewalks and yellow curb lines in the four corners
+  const bt=tileTex('#9b5f55','rgba(60,25,20,.35)',8);bt.repeat.set(14,14);const brick=new THREE.MeshStandardMaterial({map:bt,roughness:.95});
+  const yellow=mat(0xffc928,{roughness:.6});
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    const p=add(S,new THREE.PlaneGeometry(70,70),brick,sx*(R+35),.02,sz*(R+35));p.rotation.x=-Math.PI/2;p.castShadow=false;
+    add(S,new THREE.BoxGeometry(.3,.04,70),yellow,sx*(R+.2),.03,sz*(R+35)).castShadow=false;
+    add(S,new THREE.BoxGeometry(70,.04,.3),yellow,sx*(R+35),.03,sz*(R+.2)).castShadow=false;}
+  // crosswalks: one across each arm plus the two diagonals
   const white=mat(0xeeedf2,{roughness:.8});
-  const zebra=(cx,cz,len,ang)=>{const g=new THREE.Group();g.position.set(cx,.015,cz);g.rotation.y=ang;S.add(g);for(let t=-len/2;t<=len/2;t+=1.1){const b=add(g,new THREE.BoxGeometry(.6,.02,4),white,t,0,0);b.castShadow=false;}};
-  zebra(0,-12,22,0);zebra(0,12,22,0);zebra(-12,0,22,Math.PI/2);zebra(12,0,22,Math.PI/2);
-  zebra(0,0,26,Math.PI/4);zebra(0,0,26,-Math.PI/4);
-  // animated video screens
-  const screens=[],words=['SHIBUYA','TOKYO','LIVE','NEW!','♪ ♪ ♪','HELLO','PARTY','渋谷','SALE','MUSIC'];
-  const makeScreen=(x,y,z,w,h,ry)=>{const c=document.createElement('canvas');c.width=320;c.height=Math.round(320*h/w);const tex=new THREE.CanvasTexture(c);
-    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,fog:false}));p.position.set(x,y,z);p.rotation.y=ry||0;S.add(p);
-    const sc={c,tex,next:0};screens.push(sc);drawScreen(sc);return p;};
+  const zebra=(cx,cz,len,ang,deep)=>{const g=new THREE.Group();g.position.set(cx,.015,cz);g.rotation.y=ang;S.add(g);for(let t=-len/2;t<=len/2;t+=1.1){const b=add(g,new THREE.BoxGeometry(.6,.02,deep||4),white,t,0,0);b.castShadow=false;}};
+  zebra(0,-(R+2.5),2*R,0);zebra(0,R+2.5,2*R,0);zebra(-(R+2.5),0,2*R,Math.PI/2);zebra(R+2.5,0,2*R,Math.PI/2);
+  zebra(0,0,2*R*1.35,Math.PI/4,3.4);zebra(0,0,2*R*1.35,-Math.PI/4,3.4);
+  // texture pools so dozens of signs share a handful of canvases
+  const words=['SHIBUYA','TOKYO','LIVE','NEW!','♪ ♪ ♪','HELLO','PARTY','渋谷','SALE','MUSIC','FASHION','CAFE'];
+  const posterPool=[['#ff8fc8','#7a5cff','#ff5aa8','NEW!'],['#ffe36b','#ff7a3d','#c2402a','LIVE'],['#7fe3ff','#2b6be0','#3a2a6a','Vol.2'],['#b7f5c8','#2fb9a0','#4a3a8a','HOT'],['#ffc2a8','#ff4a7a','#ffd34a','SALE'],['#d9c8ff','#6a4cff','#7ad0ff','TOUR']].map(p=>kawaiiTex(...p));
+  const adTex=(c1,c2,title,sub)=>{const c=document.createElement('canvas');c.width=384;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,384,256);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,384,256);
+    x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.roundRect?x.roundRect(250,40,70,180,30):x.rect(250,40,70,180);x.fill();x.fillStyle=c2;x.fillRect(250,110,70,40);
+    x.fillStyle='#fff';x.font='bold 54px "Arial Black",Arial,sans-serif';x.textBaseline='middle';x.fillText(title,24,100);x.font='bold 26px sans-serif';x.fillText(sub,26,160);return new THREE.CanvasTexture(c);};
+  const adPool=[['#e6224a','#ff8a3d','DRINK','すっきり'],['#2b6be0','#7fe3ff','SUMMER','新発売'],['#141414','#555b6e','STYLE','2026'],['#00b37a','#b7f5c8','FRESH','いま話題'],['#ffd23f','#ff7a3d','SNACK','100円']].map(a=>adTex(...a));
+  const hPool=[['カラオケ','#e6224a','#ffffff'],['SHIBUYA','#141414','#ffd23f'],['ドラッグ','#ffffff','#2b6be0'],['ラーメン','#ffd23f','#c2142a'],['CAFE','#3a2a1a','#ffe9c8'],['GAME','#00b37a','#ffffff'],['24H','#2b6be0','#ffffff'],['居酒屋','#a0142a','#fff5d6'],['FASHION','#ff8fc8','#141414'],['BOOKS','#141414','#ffffff']].map(h=>signTex(h[0],h[1],h[2],512,128));
+  const vPool=[['ファッション','#2de2e6','#141414'],['ラーメン','#ffd23f','#c2142a'],['カラオケ','#7a5cff','#ffffff'],['居酒屋','#e6224a','#ffffff'],['薬','#ffffff','#2b6be0'],['焼肉','#141414','#ff7a3d'],['美容室','#ffb3d1','#a0144a'],['中古','#1a3a8a','#ffe14d']].map(v=>vSignTex(v[0],v[1],v[2]));
+  const screens=[];
   const drawScreen=sc=>{const x=sc.c.getContext('2d'),w=sc.c.width,h=sc.c.height,hue=Math.random()*360;
     const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'hsl('+hue+',85%,55%)');g.addColorStop(1,'hsl('+((hue+70)%360)+',85%,35%)');x.fillStyle=g;x.fillRect(0,0,w,h);
     for(let i=0;i<10;i++){x.fillStyle='hsla('+((hue+i*40)%360)+',90%,70%,.35)';x.beginPath();x.arc(Math.random()*w,Math.random()*h,10+Math.random()*h*.4,0,TAU);x.fill();}
     x.fillStyle='#fff';x.font='bold '+Math.round(Math.min(h*.36,w*.16))+'px "Arial Black",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(pick(words),w/2,h/2);sc.tex.needsUpdate=true;};
-  const wt=windowsTex();W.bldMat=new THREE.MeshStandardMaterial({map:wt,emissiveMap:wt,emissive:0xffffff,emissiveIntensity:.5,roughness:.8});
-  const glassM=mat(0x8fb3cf,{roughness:.2,metalness:.5,emissive:0x6f9fd0,emissiveIntensity:.15});
+  const newScreenTex=(w,h)=>{const c=document.createElement('canvas');c.width=320;c.height=Math.max(80,Math.round(320*h/w));const tex=new THREE.CanvasTexture(c);const sc={c,tex};screens.push(sc);drawScreen(sc);return tex;};
   W.signs=[];
-  const sign=(tex,x,y,z,w,h,ry)=>{const m=new THREE.MeshBasicMaterial({map:tex,fog:false});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry||0;S.add(p);W.signs.push({m,ph:rnd(0,TAU)});};
-  // back-right corner: glass building with a huge screen (faces the crossing)
-  add(S,new THREE.BoxGeometry(22,24,20),glassM,27,12,-27).castShadow=false;
-  add(S,new THREE.CylinderGeometry(6,6,24,32,1,false,Math.PI,Math.PI/2),glassM,22,12,-22).castShadow=false;
-  for(let y=4;y<24;y+=4)add(S,new THREE.BoxGeometry(22.2,.25,20.2),mat(0xdfe6ee),27,y,-27).castShadow=false;
-  makeScreen(27,12,-16.9,13,8,0);makeScreen(16.9,12,-28,11,7,Math.PI/2);
-  sign(signTex('BOOKS & CAFE','#141414','#ffffff',512,96),26,5.4,-16.88,10,1.6,0);
-  // back-left corner: a tower covered in billboards
-  add(S,new THREE.BoxGeometry(20,30,20),W.bldMat,-27,15,-27).castShadow=false;
-  makeScreen(-24,20,-16.9,10,6.2,0);
-  const posters=[['#ff8fc8','#7a5cff','#ff5aa8','NEW!'],['#ffe36b','#ff7a3d','#c2402a','LIVE'],['#7fe3ff','#2b6be0','#3a2a6a','Vol.2']];
-  sign(kawaiiTex(...posters[0]),-30,10,-16.9,5,6.4,0);sign(kawaiiTex(...posters[1]),-19.5,9,-16.9,4.2,5.4,0);
-  sign(signTex('カラオケ','#e6224a','#ffffff',512,128),-27,4,-16.9,12,2.2,0);
-  sign(vSignTex('ファッション','#2de2e6','#141414'),-16.9,13,-21,1.8,9,Math.PI/2);
-  sign(vSignTex('ラーメン','#ffd23f','#c2142a'),-16.9,12,-31,1.8,8,Math.PI/2);
-  // the silver round tower down the far street
-  add(S,new THREE.CylinderGeometry(5,5,30,32),mat(0xc9ccd4,{roughness:.3,metalness:.6}),-20,15,-50).castShadow=false;
-  sign(vSignTex('SHIBUYA','#141414','#ffffff'),-20,18,-44.9,2,10,0);
-  for(const s of[-1,1])for(let z=-60;z>=-110;z-=12){const h=rnd(14,30);add(S,new THREE.BoxGeometry(12,h,10),W.bldMat,s*22,h/2,z).castShadow=false;}
-  for(let z=40;z<=110;z+=12)for(const s of[-1,1]){const h=rnd(12,26);add(S,new THREE.BoxGeometry(12,h,10),W.bldMat,s*22,h/2,z).castShadow=false;}
-  // front corners (behind you): station square with trees, and a screen building
-  add(S,new THREE.BoxGeometry(24,10,18),mat(0xd8d2c6,{roughness:.8}),-28,5,30).castShadow=false;
-  add(S,new THREE.BoxGeometry(24.2,1.2,18.2),mat(0x3f9a5a),-28,9,30).castShadow=false;
-  for(const [x,z] of[[-18,18],[-22,16],[-17,23]])roundTree(S,x,z,2.2,0x5f9a62);
-  add(S,new THREE.BoxGeometry(20,26,20),W.bldMat,27,13,27).castShadow=false;makeScreen(17.1,16,25,10,6,-Math.PI/2);
-  // traffic lights at the corners, waiting cars and a bus
+  const plane=(tex,x,y,z,w,h,ry,both)=>{const m=new THREE.MeshBasicMaterial({map:tex,fog:false,side:both?THREE.DoubleSide:THREE.FrontSide});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry;S.add(p);W.signs.push({m,ph:rnd(0,TAU)});return p;};
+  // building materials
+  const darkWin=windowsTex();W.bldMat=new THREE.MeshStandardMaterial({map:darkWin,emissiveMap:darkWin,emissive:0xffffff,emissiveIntensity:.5,roughness:.8});
+  const lightTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#dcd8d0';x.fillRect(0,0,128,256);
+    for(let r=0;r<16;r++)for(let k=0;k<6;k++){x.fillStyle=Math.random()<.3?'#f2d79a':'#5c6676';x.fillRect(8+k*20,8+r*15.5,13,9);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,4);return t;})();
+  const lightMat=new THREE.MeshStandardMaterial({map:lightTex,roughness:.85});
+  const glassM=mat(0x8fb3cf,{roughness:.2,metalness:.5,emissive:0x6f9fd0,emissiveIntensity:.15});
+  const bandM=mat(0xe9e6e0,{roughness:.7});
+  // a building whose front faces the crossing, dressed with signs if it is close enough to be seen
+  const building=(cx,cz,w,d,h,nx,nz,m)=>{
+    const alongX=nz!==0,bw=alongX?w:d,bd=alongX?d:w;
+    add(S,new THREE.BoxGeometry(bw,h,bd),m||pick([W.bldMat,W.bldMat,lightMat]),cx,h/2,cz).castShadow=false;
+    if(Math.hypot(cx,cz)>62)return;
+    const ry=Math.atan2(nx,nz),fx=cx+nx*(d/2+.06),fz=cz+nz*(d/2+.06),tx=nz,tz=-nx;
+    const at=(off,y,ww,hh,tex,o)=>plane(tex,fx+tx*off,y,fz+tz*off,ww,hh,ry,o);
+    at(0,2.3,w*.92,1.5,pick(hPool)); // shop sign over the ground floor
+    let y=4.5;
+    while(y<h-4){const r=Math.random();
+      if(r<.3){const ph=Math.min(6.5,h-y-1);at(rnd(-w*.15,w*.15),y+ph/2,ph*.78,ph,pick(posterPool));y+=ph+.8;}
+      else if(r<.55){const ah=Math.min(4.2,h-y-1);at(rnd(-w*.1,w*.1),y+ah/2,Math.min(w*.9,ah*1.5),ah,pick(adPool));y+=ah+.8;}
+      else if(r<.7&&w>7){const sh=Math.min(5,h-y-1);at(0,y+sh/2,w*.85,sh,newScreenTex(w*.85,sh));y+=sh+.8;}
+      else if(r<.85){at(0,y+.7,w*.8,1.3,pick(hPool));y+=2.2;}
+      else y+=3;}
+    if(Math.random()<.8){const vx=fx+tx*(w/2-.6)+nx*.8,vz=fz+tz*(w/2-.6)+nz*.8;plane(pick(vPool),vx,rnd(6,Math.max(7,h-6)),vz,1.4,6,Math.atan2(tx,tz),true);}
+    if(Math.random()<.55){const bw2=w*.85,bh=rnd(3,4.5),rx=cx+nx*(d/2-1),rz=cz+nz*(d/2-1);
+      for(const s of[-1,1])add(S,new THREE.BoxGeometry(.15,bh+1,.15),mat(0x6a6f7a),rx+tx*s*bw2*.4,h+(bh+1)/2,rz+tz*s*bw2*.4).castShadow=false;
+      plane(Math.random()<.5?pick(adPool):pick(hPool),rx+nx*.1,h+1+bh/2,rz+nz*.1,bw2,bh,ry);}
+  };
+  // street walls along the four arms; each quadrant has one corner that gets a landmark instead
+  const fill=(sx,sz,skipA,skipB)=>{
+    for(let z=SW+skipA;z<56;){const w=rnd(6.5,10.5);const h=z<40?rnd(16,34):rnd(12,28);building(sx*(SW+4.5),sz*(z+w/2),w,9,h,-sx,0);z+=w+.15;}
+    for(let x=SW+9+skipB;x<88;){const w=rnd(6.5,10.5);const h=x<40?rnd(16,34):rnd(12,28);building(sx*(x+w/2),sz*(SW+4.5),w,9,h,0,-sz);x+=w+.15;}
+  };
+  fill(1,-1,23,14);fill(-1,-1,14,6);fill(1,1,0,0);fill(-1,1,26,24);
+  // landmark: glass corner building with the giant screen (back right)
+  add(S,new THREE.BoxGeometry(22,26,22),glassM,SW+11,13,-(SW+11)).castShadow=false;
+  add(S,new THREE.CylinderGeometry(5,5,26,32,1,false,Math.PI*1.5,Math.PI/2),glassM,SW+5,13,-(SW+5)).castShadow=false;
+  for(let y=3.5;y<26;y+=3.6)add(S,new THREE.BoxGeometry(22.2,.25,22.2),mat(0xdfe6ee),SW+11,y,-(SW+11)).castShadow=false;
+  plane(newScreenTex(13,8),SW+12,14,-(SW-.06),13,8,0);plane(newScreenTex(11,7),SW-.06,14,-(SW+12),11,7,-Math.PI/2);
+  plane(pick(hPool),SW+12,4,-(SW-.08),10,1.6,0);
+  // landmark: billboard tower (back left)
+  add(S,new THREE.BoxGeometry(14,36,14),lightMat,-(SW+7),18,-(SW+7)).castShadow=false;
+  [[8,posterPool[0],5,6.4],[16,adPool[1],7,4.6],[24,posterPool[2],5,6.4],[31,hPool[1],9,2]].forEach(([y,tex,w,h])=>{plane(tex,-(SW+7),y,-(SW-.06),w,h,0);plane(tex,-(SW-.06),y,-(SW+7),w,h,Math.PI/2);});
+  for(const s of[-1,1])add(S,new THREE.BoxGeometry(.2,6,.2),mat(0x6a6f7a),-(SW+7)+s*4,39,-(SW+1)).castShadow=false;
+  plane(newScreenTex(9,5),-(SW+7),39,-(SW+.9),9,5,0);
+  // landmark: station square with trees and the station building (front left)
+  add(S,new THREE.BoxGeometry(40,9,14),glassM,-(SW+26),4.5,SW+16).castShadow=false;
+  add(S,new THREE.BoxGeometry(40.4,1.4,14.4),mat(0x3f9a5a),-(SW+26),9.4,SW+16).castShadow=false;
+  for(const [x,z] of[[-18,18],[-23,17],[-19,23],[-27,21]])roundTree(S,x,z,2.4,0x5f9a62);
+  // the far street forks around a silver round tower, so the view down the street ends in buildings
+  const silver=mat(0xc9ccd4,{roughness:.3,metalness:.6});
+  add(S,new THREE.CylinderGeometry(6,6,30,40),silver,0,15,-64).castShadow=false;
+  for(let y=4;y<30;y+=4)add(S,new THREE.CylinderGeometry(6.05,6.05,.3,40),mat(0x8a909c),0,y,-64).castShadow=false;
+  plane(vSignTex('SHIBUYA','#141414','#ffffff'),0,20,-57.9,2.2,11,0);plane(newScreenTex(8,4.5),0,8,-57.9,8,4.5,0);
+  for(const s of[-1,1]){building(s*14,-74,12,10,rnd(20,30),0,1);building(s*30,-70,14,10,rnd(16,26),0,1);}
+  // skyscrapers behind, filling the sky like the real skyline
+  [[12,-120,92,16],[-34,-112,74,14],[46,-96,62,14],[-60,-80,56,12],[70,-60,48,12]].forEach(([x,z,h,w])=>add(S,new THREE.BoxGeometry(w,h,w),glassM,x,h/2,z).castShadow=false);
+  // traffic lights, waiting taxis and a bus
   const pole=mat(0x3c4150,{roughness:.5,metalness:.3});
-  for(const sx of[-1,1])for(const sz of[-1,1]){const g=new THREE.Group();g.position.set(sx*15.5,0,sz*15.5);S.add(g);add(g,new THREE.CylinderGeometry(.09,.11,4.2,8),pole,0,2.1,0);
-    add(g,new THREE.BoxGeometry(.5,1.2,.4),mat(0x1b1b22),0,3.6,0);add(g,new THREE.SphereGeometry(.13,10,8),mat(0x2b2b2b,{emissive:0x33ff88,emissiveIntensity:1}),0,3.3,sz*.21);}
-  taxi(S,4,24,Math.PI/2,1.6);taxi(S,-4,-25,-Math.PI/2,1.6);taxi(S,24,-4,0,1.6);
-  const bus=new THREE.Group();bus.position.set(-25,0,4);S.add(bus);add(bus,new THREE.BoxGeometry(9,3,2.6),mat(0xf4f1ec),0,1.8,0);add(bus,new THREE.BoxGeometry(9.05,.9,2.65),mat(0x2b3550,{roughness:.2}),0,2.4,0);
-  add(bus,new THREE.BoxGeometry(9.06,.3,2.66),mat(0x3f9a5a),0,1.2,0);for(const x of[-3,3])for(const s of[-1,1]){const w=add(bus,new THREE.CylinderGeometry(.5,.5,.3,14),mat(0x1b1b22),x,.5,s*1.3);w.rotation.x=Math.PI/2;}
-  const glow=mat(0xfff1c4,{emissive:0xffd27a,emissiveIntensity:1});W.lampMats=[glow];
-  W.lamps=[];[[-10,8,-10,0xff5aa8],[10,8,-10,0x5ad8ff],[0,8,10,0xffd27a]].forEach(([x,y,z,c])=>{const l=new THREE.PointLight(c,1,30,2);l.position.set(x,y,z);S.add(l);W.lamps.push(l);});
+  for(const sx of[-1,1])for(const sz of[-1,1]){const g=new THREE.Group();g.position.set(sx*(R+3),0,sz*(R+3));S.add(g);add(g,new THREE.CylinderGeometry(.09,.11,4.2,8),pole,0,2.1,0);
+    add(g,new THREE.BoxGeometry(.5,1.2,.4),mat(0x1b1b22),0,3.6,0);add(g,new THREE.SphereGeometry(.13,10,8),mat(0x2b2b2b,{emissive:0x33ff88,emissiveIntensity:1}),0,3.3,sz*.21);W.obstacles.push({x:sx*(R+3),z:sz*(R+3),r:.3});}
+  taxi(S,4,24,Math.PI/2,1.6);taxi(S,-4,-22,-Math.PI/2,1.6);taxi(S,-4,-30,-Math.PI/2,1.6);taxi(S,24,-4,0,1.6);
+  const bus=new THREE.Group();bus.position.set(-26,0,4);S.add(bus);add(bus,new THREE.BoxGeometry(9,3,2.6),mat(0xf4f1ec),0,1.8,0);add(bus,new THREE.BoxGeometry(9.05,.9,2.65),mat(0x2b3550,{roughness:.2}),0,2.4,0);
+  add(bus,new THREE.BoxGeometry(9.06,.3,2.66),mat(0x3f9a5a),0,1.2,0);for(const x of[-3,3])for(const s of[-1,1]){const wl=add(bus,new THREE.CylinderGeometry(.5,.5,.3,14),mat(0x1b1b22),x,.5,s*1.3);wl.rotation.x=Math.PI/2;}
+  W.lamps=[];[[-10,8,-10,0xff5aa8],[10,8,-10,0x5ad8ff],[0,8,10,0xffd27a]].forEach(([x,y,z,c])=>{const l=new THREE.PointLight(c,1,32,2);l.position.set(x,y,z);S.add(l);W.lamps.push(l);});
   W.onPhase=ph=>{W.bldMat.emissiveIntensity=ph==='day'?.2:ph==='dusk'?.5:.85;glassM.emissiveIntensity=ph==='day'?.1:.45;W.lamps.forEach(l=>l.intensity=ph==='day'?.3:1.4);};
-  let acc=0;W.tick=t=>{acc+=.016;if(acc>.4){acc=0;drawScreen(pick(screens));}W.signs.forEach(s=>s.m.color.setScalar(.9+.1*Math.sin(t*3+s.ph)));};
+  let acc=0;W.tick=t=>{acc+=.016;if(acc>.35){acc=0;drawScreen(pick(screens));}W.signs.forEach(s=>s.m.color.setScalar(.9+.1*Math.sin(t*3+s.ph)));};
   W.bounds=[-14,14,-14,16];
 }
 
@@ -721,7 +761,7 @@ const CITIES={
   nyc:{name:'뉴욕 · 타임스퀘어',sub:'빨간 계단 앞 광장',tz:'America/New_York',build:buildNYC,start:[0,7],yaw:0},
   liberty:{name:'뉴욕 · 자유의 여신상',sub:'리버티섬 여신상 앞 광장',tz:'America/New_York',build:buildLiberty,start:[0,13],yaw:0},
   akiba:{name:'도쿄 · 아키하바라',sub:'간판 가득한 전자상가 큰길',tz:'Asia/Tokyo',build:buildAkiba,start:[0,12],yaw:0},
-  shibuya:{name:'도쿄 · 시부야 스크램블',sub:'사방에서 건너는 교차로 한가운데',tz:'Asia/Tokyo',build:buildShibuya,start:[-11,12],yaw:-Math.PI/4},
+  shibuya:{name:'도쿄 · 시부야 스크램블',sub:'사방에서 건너는 교차로 한가운데',tz:'Asia/Tokyo',build:buildShibuya,start:[0,14],yaw:0},
   shanghai:{name:'상하이 · 와이탄',sub:'황푸강 건너 루자쭈이 스카이라인',tz:'Asia/Shanghai',build:buildShanghai,start:[0,9],yaw:0},
   wall:{name:'베이징 · 만리장성',sub:'산등성이를 따라 걷는 성벽 위',tz:'Asia/Shanghai',build:buildWall,start:[0,14],yaw:0},
 };
@@ -1043,7 +1083,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();if(goBtn.disabled)re
 document.getElementById('back').addEventListener('click',()=>{showHud(false);renderCities();enter.hidden=false;});
 
 /* ================= loop ================= */
-function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);W.cam.aspect=w/h;W.cam.fov=w<h?60:50;W.cam.updateProjectionMatrix();W.w=w;W.h=h;}
+function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);W.cam.aspect=w/h;W.cam.fov=w<h?68:50;W.cam.updateProjectionMatrix();W.w=w;W.h=h;}
 new ResizeObserver(resize).observe(app);resize();
 Net.start();
 buildWorld(savedCity);

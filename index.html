@@ -604,28 +604,79 @@ function kawaiiTex(bg1,bg2,hair,tag){ // an original anime-style poster: big-eye
   return new THREE.CanvasTexture(c);}
 
 function buildNamsan(W){
-  const S=W.scene;W.fogFar=260;
-  const hill=add(S,new THREE.CylinderGeometry(38,66,40,48),mat(0x7fae74,{roughness:1}),0,-20,-10);hill.castShadow=false;W.groundMeshes.push(hill);
-  const low=add(S,new THREE.PlaneGeometry(700,700),mat(0x8d9a86,{roughness:1}),0,-40,0);low.rotation.x=-Math.PI/2;low.castShadow=false;
-  boxCity(S,420,()=>{const a=rnd(0,TAU),r=rnd(75,250);return [Math.cos(a)*r,Math.sin(a)*r-4,-40,rnd(4,30)];},0xa6aec0);
+  const S=W.scene;W.fogFar=300;
+  const hill=add(S,new THREE.CylinderGeometry(72,100,40,56),mat(0x7fae74,{roughness:1}),0,-20,-24);hill.castShadow=false;W.groundMeshes.push(hill);
+  const low=add(S,new THREE.PlaneGeometry(800,800),mat(0x8d9a86,{roughness:1}),0,-40,0);low.rotation.x=-Math.PI/2;low.castShadow=false;
+  boxCity(S,460,()=>{const a=rnd(0,TAU),r=rnd(105,290);return [Math.cos(a)*r,Math.sin(a)*r-24,-40,rnd(4,30)];},0xa6aec0);
   const tt=tileTex('#d9cfbf','rgba(110,95,80,.22)',4);tt.repeat.set(10,14);
   const plaza=add(S,new THREE.PlaneGeometry(22,30),new THREE.MeshStandardMaterial({map:tt,roughness:.95}),0,.01,7.5);plaza.rotation.x=-Math.PI/2;plaza.castShadow=false;W.groundMeshes.push(plaza);
+
+  /* ---------- forested mound with the towers on top ---------- */
+  const MZ=-60,MR=27,MH=8,moundY=(x,z)=>{const d=Math.hypot(x,z-MZ)/MR;return d<1?MH*Math.sqrt(1-d*d):0;};
+  const mound=add(S,new THREE.SphereGeometry(MR,40,16,0,TAU,0,Math.PI/2),mat(0x4f7d48,{roughness:1}),0,0,MZ);mound.scale.y=MH/MR;mound.castShadow=false;
+  const trees=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),mat(0xffffff,{roughness:1}),260),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),col=new THREE.Color();
+  for(let i=0;i<260;i++){let x,z;if(i<190){const a=rnd(0,TAU),r=Math.sqrt(Math.random())*MR*1.02;x=Math.cos(a)*r;z=MZ+Math.sin(a)*r;}else{x=rnd(-60,60);z=rnd(-46,-36);}
+    const s=rnd(1.8,3.2);m4.compose(new V(x,moundY(x,z)+s*.55,z),q,new V(s,s*rnd(.8,1.1),s));trees.setMatrixAt(i,m4);trees.setColorAt(i,col.setHex(pick([0x3f6f3c,0x4f8448,0x5c9450,0x46793f,0x6a9e58])));}
+  trees.instanceColor.needsUpdate=true;S.add(trees);
+
   // N Seoul Tower
-  const tw=new THREE.Group();tw.position.set(0,0,-38);tw.scale.setScalar(.66);S.add(tw);
-  const wm=mat(0xf4f1ec,{roughness:.6}),gm=mat(0xe9e5de,{roughness:.6});
-  add(tw,new THREE.CylinderGeometry(4,4.4,3,40),mat(0xdcd6cc),0,1.5,0);
-  add(tw,new THREE.CylinderGeometry(.9,1.25,20,32),wm,0,13,0);
-  add(tw,new THREE.CylinderGeometry(3.1,2.2,1.4,40),gm,0,23.7,0);
-  const band=add(tw,new THREE.CylinderGeometry(3.35,3.35,1.4,40),mat(0x8fbfe6,{roughness:.25,emissive:0x5aa0ff,emissiveIntensity:0}),0,25.1,0);
-  add(tw,new THREE.CylinderGeometry(2.6,3.35,1,40),gm,0,26.3,0);
-  add(tw,new THREE.CylinderGeometry(.5,.7,4,20),gm,0,28.8,0);
-  for(let i=0;i<4;i++)add(tw,new THREE.CylinderGeometry(.22,.22,1.4,12),mat(i%2?0xffffff:0xe8615a),0,31.5+i*1.4,0);
-  // love-lock fences
+  const TS=.52,TY=moundY(0,MZ),tw=new THREE.Group();tw.position.set(0,TY-.4,MZ);tw.scale.setScalar(TS);S.add(tw);
+  const white=mat(0xf4f2ee,{roughness:.5}),gray=mat(0xd9d6d0,{roughness:.6});
+  const shaftM=mat(0xf6f6f4,{roughness:.45,emissive:0x2f7dff,emissiveIntensity:0});
+  const winM=mat(0x2a3442,{roughness:.2,metalness:.5,emissive:0xffcf8a,emissiveIntensity:0});
+  const redM=mat(0xd8322e,{roughness:.5}),redLight=mat(0xff2a2a,{emissive:0xff2020,emissiveIntensity:0});
+  const baseGlass=mat(0x2c3a46,{roughness:.25,metalness:.4,emissive:0x5fe6ff,emissiveIntensity:0});
+  // base building with lit strips
+  add(tw,new THREE.BoxGeometry(16,4.4,11),baseGlass,0,2.2,0);add(tw,new THREE.BoxGeometry(10,3.4,8),white,0,6.1,0);
+  const stripM=mat(0x9ff6ff,{emissive:0x5fe6ff,emissiveIntensity:0});
+  for(const y of[1.2,2.6,4])for(const s of[-1,1])add(tw,new THREE.BoxGeometry(16.1,.12,.05),stripM,0,y,s*5.53);
+  add(tw,new THREE.CylinderGeometry(2.6,3,2.4,36),white,0,9,0);
+  add(tw,new THREE.TorusGeometry(2.7,.18,8,36),gray,0,10.2,0).rotation.x=Math.PI/2;
+  // the shaft that glows blue after sunset
+  const shaft=add(tw,new THREE.CylinderGeometry(1.15,1.4,26,36),shaftM,0,23.2,0);
+  add(tw,new THREE.CylinderGeometry(2.4,1.5,.8,36),white,0,36.2,0);
+  // the observation pod: stacked window bands
+  add(tw,new THREE.CylinderGeometry(3.4,1.6,1.8,40),white,0,37.5,0);
+  [[38.9,3.55,1.1,winM],[39.65,3.7,.4,white],[40.35,3.55,1,winM],[41.05,3.45,.4,white],[41.65,3.25,.8,winM],[42.25,3.1,.4,white]].forEach(([y,r,h,m])=>add(tw,new THREE.CylinderGeometry(r,r,h,40),m,0,y,0));
+  add(tw,new THREE.CylinderGeometry(1.4,3.1,1.2,40),white,0,43,0);
+  add(tw,new THREE.CylinderGeometry(.75,.95,4,20),white,0,45.6,0);
+  for(const y of[44.4,46.4])add(tw,new THREE.CylinderGeometry(1.1,1.1,.2,20),gray,0,y,0);
+  // red and white antenna with small platforms and aircraft warning lights
+  const lights=[];
+  for(let i=0;i<9;i++){const r=.5-i*.04,y=48.6+i*2.1;add(tw,new THREE.CylinderGeometry(r*.9,r,2.1,12),i%2?white:redM,0,y,0);
+    if(i%3===1){add(tw,new THREE.CylinderGeometry(r*2.2,r*2.2,.15,12),gray,0,y+1,0);lights.push(add(tw,new THREE.SphereGeometry(.22,10,8),redLight,r*2,y+1.15,0));}}
+  add(tw,new THREE.CylinderGeometry(.04,.12,3.2,8),white,0,68.8,0);lights.push(add(tw,new THREE.SphereGeometry(.28,10,8),redLight,0,70.5,0));
+
+  // the lattice transmission tower beside it
+  const LX=19,LZ=MZ+4,ly=moundY(LX,LZ),lat=new THREE.Group();lat.position.set(LX,ly-.3,LZ);lat.scale.setScalar(.72);S.add(lat);
+  const orange=mat(0xd8682e,{roughness:.6,metalness:.3}),lw=mat(0xeeeeee,{roughness:.6,metalness:.3});
+  const legAt=(y)=>{const hw=THREE.MathUtils.lerp(3.2,.45,Math.min(1,y/26));return hw;};
+  for(let lv=0;lv<9;lv++){const y0=lv*3.1,y1=y0+3.1,h0=legAt(y0),h1=legAt(y1),m=lv%2?lw:orange;
+    const c0=[[-h0,-h0],[h0,-h0],[h0,h0],[-h0,h0]],c1=[[-h1,-h1],[h1,-h1],[h1,h1],[-h1,h1]];
+    for(let k=0;k<4;k++){const a=c0[k],b=c1[k],n=c1[(k+1)%4],a2=c0[(k+1)%4];
+      limb(lat,new V(a[0],y0,a[1]),new V(b[0],y1,b[1]),.14,m);
+      limb(lat,new V(a[0],y0,a[1]),new V(n[0],y1,n[1]),.05,m);
+      limb(lat,new V(a2[0],y0,a2[1]),new V(b[0],y1,b[1]),.05,m);
+      limb(lat,new V(b[0],y1,b[1]),new V(n[0],y1,n[1]),.06,m);}}
+  for(let i=0;i<4;i++)add(lat,new THREE.CylinderGeometry(.18-i*.03,.2-i*.03,2.2,8),i%2?lw:orange,0,29+i*2.2,0);
+  lights.push(add(lat,new THREE.SphereGeometry(.25,10,8),redLight,0,38,0),add(lat,new THREE.SphereGeometry(.2,10,8),redLight,.6,15.6,.6));
+
+  /* ---------- Hanyangdoseong: the fortress wall along the slope ---------- */
+  const wallStone=mat(0xd6d1c6,{roughness:.95}),capM=mat(0x9e988c,{roughness:.9}),holeM=mat(0x3a3630);
+  const wallPts=new THREE.CatmullRomCurve3([new V(-56,0,-22),new V(-30,0,-27),new V(-6,0,-30),new V(18,0,-29),new V(40,0,-25),new V(60,0,-20)]).getSpacedPoints(46);
+  for(let i=0;i<wallPts.length-1;i++){const a=wallPts[i],b=wallPts[i+1],d=new V().subVectors(b,a),len=d.length(),mid=a.clone().add(b).multiplyScalar(.5),ry=Math.atan2(d.x,d.z);
+    const seg=new THREE.Group();seg.position.copy(mid);seg.rotation.y=ry;seg.scale.set(1,1.3,1);S.add(seg);
+    add(seg,new THREE.BoxGeometry(1.1,1.9,len+.05),wallStone,0,.95,0);
+    add(seg,new THREE.BoxGeometry(1,1.05,len*.78),wallStone,0,2.4,0);add(seg,new THREE.BoxGeometry(1.15,.18,len*.8),capM,0,3,0);
+    add(seg,new THREE.BoxGeometry(1.12,.28,.28),holeM,0,2.3,0);}
+  for(let i=0;i<26;i++){const p=wallPts[Math.floor(rnd(0,wallPts.length))];const b=add(S,new THREE.SphereGeometry(rnd(.8,1.3),12,8),mat(pick([0x5c9450,0x6aa65a]),{roughness:1}),p.x+rnd(-2,2),.5,p.z+rnd(1.6,3.2));b.scale.y=.6;b.castShadow=false;}
+
+  /* ---------- the love-lock plaza ---------- */
   const fenceM=mat(0x5a5f6a,{roughness:.5,metalness:.4}),runs=[[-10.2,-7.2,-10.2,21.5],[10.2,-7.2,10.2,21.5],[-10.2,-7.2,-3,-7.2],[3,-7.2,10.2,-7.2]];
   const lockCols=[0xff5d8f,0xffd23f,0x2de2e6,0x7ad36b,0xff8a3d,0xb48cff,0xffffff,0xe63a52];
   const nLocks=runs.reduce((n,r)=>n+Math.round(Math.hypot(r[2]-r[0],r[3]-r[1])*7),0);
   const locks=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.17,.06),mat(0xffffff,{roughness:.4,metalness:.3}),nLocks);
-  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new V(1,1,1),col=new THREE.Color();let li=0;
+  const one=new V(1,1,1);let li=0;
   runs.forEach(([x1,z1,x2,z2])=>{const len=Math.hypot(x2-x1,z2-z1),alongX=Math.abs(x2-x1)>.1;
     for(const y of[.55,1])add(S,alongX?new THREE.BoxGeometry(len,.06,.06):new THREE.BoxGeometry(.06,.06,len),fenceM,(x1+x2)/2,y,(z1+z2)/2);
     for(let t=0;t<=len;t+=2.2)add(S,new THREE.CylinderGeometry(.05,.05,1.1,8),fenceM,x1+(x2-x1)*t/len,.55,z1+(z2-z1)*t/len);
@@ -633,7 +684,6 @@ function buildNamsan(W){
       q.setFromEuler(new THREE.Euler(rnd(-.3,.3),alongX?0:Math.PI/2,rnd(-.3,.3)));m4.compose(new V(px+(alongX?0:rnd(-.06,.06)),py,pz+(alongX?rnd(-.06,.06):0)),q,one);
       locks.setMatrixAt(li,m4);locks.setColorAt(li,col.setHex(pick(lockCols)));li++;}});
   if(locks.instanceColor)locks.instanceColor.needsUpdate=true;S.add(locks);
-  // octagonal pavilion
   const pv=new THREE.Group();pv.position.set(-5.6,0,1);S.add(pv);
   add(pv,new THREE.CylinderGeometry(2.6,2.8,.3,8),mat(0xcfc6b6),0,.15,0);
   for(let i=0;i<8;i++){const a=i/8*TAU+Math.PI/8,x=Math.cos(a)*2.2,z=Math.sin(a)*2.2;add(pv,new THREE.CylinderGeometry(.12,.14,2.6,10),mat(0xb3423a),x,1.6,z);W.obstacles.push({x:-5.6+x,z:1+z,r:.25});}
@@ -642,12 +692,15 @@ function buildNamsan(W){
   add(pv,new THREE.SphereGeometry(.25,12,8),mat(0x434957),0,4.8,0);
   W.heightAt=(x,z)=>Math.hypot(x+5.6,z-1)<2.5?.3:0;
   for(const s of[-1,1])for(let z=-4;z<=22;z+=4.5)roundTree(S,s*(13+rnd(0,2)),z,rnd(1.2,1.7),pick([0x8fc98c,0x7cb87d,0xa6d98f]));
-  pine(S,-14,-9,2.4);pine(S,14,-10,2.6);
+  pine(S,-14,-12,2.4);pine(S,14,-13,2.6);pine(S,-24,-16,2.8);pine(S,26,-15,2.6);
   bench(S,6.4,6,-Math.PI/2,0xc98a5a,1.4);bench(S,6.4,14,-Math.PI/2,0xc98a5a,1.4);W.obstacles.push({x:6.4,z:6,r:.95},{x:6.4,z:14,r:.95});
   const glow=mat(0xfff1c4,{emissive:0xffd27a,emissiveIntensity:1});W.lampMats=[glow];
   [[-6.5,10],[6.5,2],[-6.5,18],[6.5,18]].forEach(([x,z])=>{streetLamp(S,x,z,glow);W.obstacles.push({x,z,r:.3});});
   [[-6.5,10],[6.5,18]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffd08a,0,13,2);l.position.set(x,3,z);S.add(l);W.lamps.push(l);});
-  W.onPhase=ph=>{band.material.emissiveIntensity=ph==='day'?0:ph==='dusk'?.5:1.1;};
+  const blue=new THREE.PointLight(0x3f8cff,0,70,1.5);blue.position.set(0,TY+12,MZ+6);S.add(blue);
+  let night=0;
+  W.onPhase=ph=>{night=ph==='night'?1:ph==='dusk'?.5:0;shaftM.color.setHex(night>=1?0x1a2a5a:night>0?0x8a9ac0:0xf6f6f4);shaftM.emissive.setHex(0x1f5fff);shaftM.emissiveIntensity=1.9*night;winM.emissiveIntensity=1.3*night;stripM.emissiveIntensity=1.6*night;baseGlass.emissiveIntensity=.35*night;blue.intensity=1.1*night;};
+  W.tick=t=>{const on=night>0&&(Math.floor(t*1.2)%2===0);redLight.emissiveIntensity=on?2:night?.15:0;};
   W.bounds=[-9.6,9.6,-6.6,21];
 }
 
@@ -1071,7 +1124,7 @@ function buildShibuya(W){
 
 const CITIES={
   seoul:{name:'서울 · 광화문',sub:'광화문광장과 북악산',tz:'Asia/Seoul',build:buildSeoul,start:[0,29],yaw:0,pitch:.2},
-  namsan:{name:'서울 · 남산타워',sub:'N서울타워 아래 사랑의 자물쇠 광장',tz:'Asia/Seoul',build:buildNamsan,start:[0,13],yaw:0},
+  namsan:{name:'서울 · 남산타워',sub:'N서울타워 아래 사랑의 자물쇠 광장',tz:'Asia/Seoul',build:buildNamsan,start:[0,13],yaw:0,pitch:.15},
   nyc:{name:'뉴욕 · 타임스퀘어',sub:'빨간 계단 앞 광장',tz:'America/New_York',build:buildNYC,start:[0,12],yaw:0,pitch:.2},
   liberty:{name:'뉴욕 · 자유의 여신상',sub:'리버티섬 물가 산책로',tz:'America/New_York',build:buildLiberty,start:[0,11],yaw:0,pitch:.14},
   akiba:{name:'도쿄 · 아키하바라',sub:'간판 가득한 전자상가 큰길',tz:'Asia/Tokyo',build:buildAkiba,start:[3,13],yaw:.5,pitch:.2},

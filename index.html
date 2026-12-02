@@ -589,12 +589,14 @@ function buildLiberty(W){
 
 function buildAkiba(W){
   const S=W.scene;W.fogFar=190;W.envShadows=false;
-  const road=add(S,new THREE.PlaneGeometry(240,240),mat(0x46454e,{roughness:.95}),0,0,0);road.rotation.x=-Math.PI/2;road.castShadow=false;W.groundMeshes.push(road);
-  const walkM=mat(0x8c8794,{roughness:.9}),white=mat(0xe9e6f0,{roughness:.8});
-  for(const s of[-1,1]){const w=add(S,new THREE.PlaneGeometry(3,140),walkM,s*10.5,.02,-30);w.rotation.x=-Math.PI/2;w.castShadow=false;
-    add(S,new THREE.BoxGeometry(.25,.14,140),mat(0x9a96a0),s*9,.07,-30).castShadow=false;}
-  for(let z=-90;z<30;z+=6)if(z<12||z>18)add(S,new THREE.BoxGeometry(.18,.02,3),white,0,.012,z).castShadow=false;
-  for(let i=0;i<16;i++)add(S,new THREE.BoxGeometry(.6,.02,2.6),white,-8.25+i*1.1,.015,15).castShadow=false;
+  // the whole street is paved in gray stone tiles, with a slightly different band along the shop fronts
+  const stoneTex=(base,line,n,rx,rz)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+    const s=256/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=Math.random()*18-9;x.fillStyle='rgba('+(v>0?'255,255,255,':'0,0,0,')+(Math.abs(v)/100)+')';x.fillRect(i*s+(j%2?s/2:0),j*s,s,s);}
+    x.strokeStyle=line;x.lineWidth=2;for(let j=0;j<=n;j++){x.beginPath();x.moveTo(0,j*s);x.lineTo(256,j*s);x.stroke();for(let i=0;i<=n;i++){const xx=i*s+(j%2?s/2:0);x.beginPath();x.moveTo(xx,j*s);x.lineTo(xx,j*s+s);x.stroke();}}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,rz);return t;};
+  const ground=add(S,new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({map:stoneTex('#a3a0a6','rgba(70,66,74,.45)',6,60,60),roughness:.92}),0,0,0);ground.rotation.x=-Math.PI/2;ground.castShadow=false;W.groundMeshes.push(ground);
+  for(const s of[-1,1]){const w=add(S,new THREE.PlaneGeometry(3.2,140),new THREE.MeshStandardMaterial({map:stoneTex('#8f8a92','rgba(60,55,62,.5)',4,2,70),roughness:.92}),s*10.4,.01,-30);w.rotation.x=-Math.PI/2;w.castShadow=false;
+    for(let z=22;z>-60;z-=4.5){add(S,new THREE.CylinderGeometry(.09,.11,.9,10),mat(0x3c4150,{roughness:.5,metalness:.4}),s*8.6,.45,z).castShadow=false;W.obstacles.push({x:s*8.6,z,r:.15});}}
   const K=signKit(W,S,{mix:[.12,.42,.14,.17],bigPosters:true,awnings:true,vChance:.92,roofChance:.5,maxItems:5,dressRange:80,
     words:['アキバ','NEW!','LIVE','Blu-ray','新作','GAME','AKIBA','♪','発売中','限定'],
     posters:[['#ff8fc8','#7a5cff','#ff5aa8','NEW!'],['#7fe3ff','#2b6be0','#3a2a6a','Vol.1'],['#ffe36b','#ff7a3d','#c2402a','LIVE'],['#b7f5c8','#2fb9a0','#4a3a8a','GAME'],['#ffc2a8','#ff4a7a','#ffd34a','HOT'],['#d9c8ff','#6a4cff','#7ad0ff','SALE'],['#ffd1e8','#ff5aa8','#2a2440','新作'],['#c8f0ff','#5ab0ff','#ff7ab0','限定']],
@@ -636,12 +638,13 @@ function buildAkiba(W){
     const bandLen=main?len*.74:len;{const o=main?-(len-bandLen)/2:0;const [px,pz]=at(o,.3);add(S,new THREE.BoxGeometry(nz?bandLen:.6,3.4,nz?.6:bandLen),mat(0xffcc14,{roughness:.5}),px,4.9,pz).castShadow=false;P(bandTex,o,4.9,bandLen,3.3,.62);}
     if(main){const o=bandLen/2+(len-bandLen)/2-len*0;const oo=len/2-(len-bandLen)/2;const [px,pz]=at(oo,.3);add(S,new THREE.BoxGeometry(nz?len-bandLen:.6,3.4,nz?.6:len-bandLen),mat(0x141618),px,4.9,pz).castShadow=false;P(signTex('BASE','#141618','#3dffa8',256,128),oo,4.9,(len-bandLen)*.8,1.6,.62);}
     // poster floors, with the giant pink poster on the street face
-    if(main){P(pinkTex,len*.15,9.6,len*.62,5.6,.2);P(posterPool[1],-len*.36,9.4,2.8,3.6);P(posterPool[3],-len*.44+2.6,9.4,2.8,3.6);}
-    else for(let k=-2;k<=2;k++)P(pick(posterPool),k*len*.19,9.4,2.6,3.4);
+    // poster floor sits between the yellow band (top 6.6) and the first window band (11.6) without overlaps
+    if(main){P(pinkTex,len*.18,9.05,len*.58,4.3,.2);const pw=2.5,gap=.35,x0=len*.18-len*.29-gap-pw/2;P(posterPool[1],x0,9.05,pw,3.2);P(posterPool[3],x0-pw-gap,9.05,pw,3.2);}
+    else{const n=4,pw=2.4,step=(len-1.2)/n;for(let k=0;k<n;k++)P(pick(posterPool),-len/2+.6+step*(k+.5),9.05,pw,3.2);}
     // anime-covered windows above, cut into panes by floor bands and mullions
-    P(wallTex,0,24.5,len-.6,26,.04);
-    for(let y=11.6;y<38;y+=3.3){const [px,pz]=at(0,.18);add(S,new THREE.BoxGeometry(nz?len:.4,.35,nz?.4:len),band,px,y,pz).castShadow=false;}
-    for(let o=-len/2+.3;o<=len/2;o+=1.55){const [px,pz]=at(o,.12);add(S,new THREE.BoxGeometry(nz?.12:.25,26,nz?.25:.12),mull,px,24.5,pz).castShadow=false;}
+    P(wallTex,0,25,len-.6,26,.04);
+    for(let y=12;y<38.5;y+=3.3){const [px,pz]=at(0,.18);add(S,new THREE.BoxGeometry(nz?len:.4,.35,nz?.4:len),band,px,y,pz).castShadow=false;}
+    for(let o=-len/2+.3;o<=len/2;o+=1.55){const [px,pz]=at(o,.12);add(S,new THREE.BoxGeometry(nz?.12:.25,26,nz?.25:.12),mull,px,25,pz).castShadow=false;}
   };
   face(-12,-8,1,0,16,true);   // street face
   face(-18,0,0,1,12,false);   // cross-street face, toward the start

@@ -588,38 +588,83 @@ function buildLiberty(W){
 }
 
 function buildAkiba(W){
-  const S=W.scene;W.fogFar=170;W.envShadows=false;
-  const road=add(S,new THREE.PlaneGeometry(220,220),mat(0x46454e,{roughness:.95}),0,0,0);road.rotation.x=-Math.PI/2;road.castShadow=false;W.groundMeshes.push(road);
+  const S=W.scene;W.fogFar=190;W.envShadows=false;
+  const road=add(S,new THREE.PlaneGeometry(240,240),mat(0x46454e,{roughness:.95}),0,0,0);road.rotation.x=-Math.PI/2;road.castShadow=false;W.groundMeshes.push(road);
   const walkM=mat(0x8c8794,{roughness:.9}),white=mat(0xe9e6f0,{roughness:.8});
-  for(const s of[-1,1]){const w=add(S,new THREE.PlaneGeometry(3,140),walkM,s*10.5,.01,-30);w.rotation.x=-Math.PI/2;w.castShadow=false;}
-  for(let z=-90;z<30;z+=6){const d=add(S,new THREE.BoxGeometry(.18,.02,3),white,0,.012,z);d.castShadow=false;}
-  for(let i=0;i<16;i++){const b=add(S,new THREE.BoxGeometry(.6,.02,2.6),white,-8.25+i*1.1,.015,15);b.castShadow=false;}
-  const wt=windowsTex();W.bldMat=new THREE.MeshStandardMaterial({map:wt,emissiveMap:wt,emissive:0xffffff,emissiveIntensity:.5,roughness:.9});
-  const facade=[0xf4f2ee,0xdfe6f2,0xf2e3d6,0x2c3e6e,0xe9eef2];
-  W.signs=[];
-  const sign=(tex,x,y,z,w,h,ry,both)=>{const m=new THREE.MeshBasicMaterial({map:tex,fog:false,side:both?THREE.DoubleSide:THREE.FrontSide});const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry||0;S.add(p);W.signs.push({m,ph:rnd(0,TAU)});return p;};
-  const posters=[['#ff8fc8','#7a5cff','#ff5aa8','NEW!'],['#7fe3ff','#2b6be0','#3a2a6a','Vol.1'],['#ffe36b','#ff7a3d','#c2402a','LIVE'],['#b7f5c8','#2fb9a0','#4a3a8a','GAME'],['#ffc2a8','#ff4a7a','#ffd34a','HOT'],['#d9c8ff','#6a4cff','#7ad0ff','SALE']];
-  const vTexts=[['アニメ','#ff3d8b','#ffffff'],['ゲーム','#ffd23f','#c2142a'],['電気街','#ffffff','#e6224a'],['フィギュア','#2de2e6','#141414'],['カラオケ','#7a5cff','#ffffff'],['メイド喫茶','#ffb3d1','#a0144a'],['免税','#e6224a','#ffffff'],['中古PC','#1a3a8a','#ffe14d']];
-  const hTexts=[['AKIHABARA','#141414','#ffd23f'],['ANIME','#ff3d8b','#ffffff'],['GAME','#00b37a','#ffffff'],['電気街','#e6224a','#fff5d6'],['SALE','#ffd23f','#c2142a'],['カラオケ','#2b6be0','#ffffff']];
-  let pi=0,vi=0,hi=0;
-  for(const s of[-1,1])for(let z=-72;z<=30;z+=9){
-    const h=rnd(16,34);add(S,new THREE.BoxGeometry(8,h,8.6),W.bldMat,s*16,h/2,z).castShadow=false;
-    const fx=s*11.95,ry=-s*Math.PI/2;
-    add(S,new THREE.BoxGeometry(.2,3.2,8.4),mat(pick(facade),{roughness:.8}),s*12.05,1.6,z).castShadow=false;
-    const ht=hTexts[hi++%hTexts.length];sign(signTex(ht[0],ht[1],ht[2],512,128),fx-s*.06,3.7,z,7.6,1.4,ry);
-    const p=posters[pi++%posters.length];sign(kawaiiTex(p[0],p[1],p[2],p[3]),fx-s*.06,rnd(8,12),z+rnd(-1,1),5.4,6.9,ry);
-    if(Math.random()<.7){const q=posters[pi++%posters.length];sign(kawaiiTex(q[0],q[1],q[2],q[3]),fx-s*.06,rnd(15,h-3),z+rnd(-1.5,1.5),4.6,5.9,ry);}
-    const v=vTexts[vi++%vTexts.length];sign(vSignTex(v[0],v[1],v[2]),s*(11.95-.9),rnd(7,11),z+4,1.5,6,0,true);
-  }
-  add(S,new THREE.BoxGeometry(34,30,8),W.bldMat,0,15,-82).castShadow=false;
-  sign(signTex('AKIHABARA','#e6224a','#ffffff',1024,200),0,18,-77.9,16,3.2,0);
-  sign(kawaiiTex('#ff8fc8','#ffd34a','#5a3aff','HELLO'),-8,9,-77.9,6,7.6,0);sign(kawaiiTex('#7fe3ff','#ff8fc8','#ff5a7a','NEW!'),8,9,-77.9,6,7.6,0);
+  for(const s of[-1,1]){const w=add(S,new THREE.PlaneGeometry(3,140),walkM,s*10.5,.02,-30);w.rotation.x=-Math.PI/2;w.castShadow=false;
+    add(S,new THREE.BoxGeometry(.25,.14,140),mat(0x9a96a0),s*9,.07,-30).castShadow=false;}
+  for(let z=-90;z<30;z+=6)if(z<12||z>18)add(S,new THREE.BoxGeometry(.18,.02,3),white,0,.012,z).castShadow=false;
+  for(let i=0;i<16;i++)add(S,new THREE.BoxGeometry(.6,.02,2.6),white,-8.25+i*1.1,.015,15).castShadow=false;
+  const K=signKit(W,S,{mix:[.12,.42,.14,.17],bigPosters:true,awnings:true,vChance:.92,roofChance:.5,maxItems:5,dressRange:80,
+    words:['アキバ','NEW!','LIVE','Blu-ray','新作','GAME','AKIBA','♪','発売中','限定'],
+    posters:[['#ff8fc8','#7a5cff','#ff5aa8','NEW!'],['#7fe3ff','#2b6be0','#3a2a6a','Vol.1'],['#ffe36b','#ff7a3d','#c2402a','LIVE'],['#b7f5c8','#2fb9a0','#4a3a8a','GAME'],['#ffc2a8','#ff4a7a','#ffd34a','HOT'],['#d9c8ff','#6a4cff','#7ad0ff','SALE'],['#ffd1e8','#ff5aa8','#2a2440','新作'],['#c8f0ff','#5ab0ff','#ff7ab0','限定']],
+    ads:[['#ff7a1a','#ffd23f','GAME','新作発売'],['#2b6be0','#7fe3ff','PC','中古 激安'],['#e6224a','#ff8fc8','ANIME','Blu-ray'],['#00b37a','#b7f5c8','HOBBY','フィギュア'],['#141414','#555b6e','CARD','カードゲーム']],
+    h:[['AKIHABARA','#141414','#ffd23f'],['アニメ','#ff3d8b','#ffffff'],['GAME','#00b37a','#ffffff'],['電気街','#e6224a','#fff5d6'],['免税 TAX FREE','#ffd23f','#c2142a'],['カラオケ','#2b6be0','#ffffff'],['ホビー','#ff7a1a','#ffffff'],['Blu-ray','#1a3a8a','#ffffff']],
+    v:[['アニメ','#ff7a1a','#ffffff'],['ゲーム','#ffd23f','#c2142a'],['電気街','#ffffff','#e6224a'],['フィギュア','#ff7a1a','#141414'],['カラオケ','#7a5cff','#ffffff'],['メイド喫茶','#ffb3d1','#a0144a'],['免税','#e6224a','#ffffff'],['中古PC','#1a3a8a','#ffe14d'],['ホビー','#ff5a1a','#ffffff'],['同人誌','#ffe14d','#c2142a']]});
+  const {plane,building,screenTex,glassM,lightMat,posterPool}=K;
+  // street walls; the left side breaks for a cross street where the radio tower building stands
+  for(let z=24;z>-72;){if(z<=6.2&&z>-16.2){z=-16.2;continue;}const w=rnd(7,10.5),h=rnd(18,34);building(-16.5,z-w/2,w,9,h,1,0);z-=w+.15;}
+  for(let z=24;z>-72;){const w=rnd(7,10.5),h=rnd(18,34);building(16.5,z-w/2,w,9,h,-1,0);z-=w+.15;}
+
+  /* ---- the radio tower building: yellow band, anime-covered windows, a giant pink poster ---- */
+  const RK={x0:-12,x1:-24,z0:0,z1:-16,h:40};
+  add(S,new THREE.BoxGeometry(12,RK.h,16),mat(0xd9dbe0,{roughness:.7}),-18,RK.h/2,-8).castShadow=false;
+  // collage of anime art for the window glass, with a cool reflective tint
+  const wallTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');x.fillStyle='#7fa6e0';x.fillRect(0,0,1024,1024);
+    for(let r=0;r<7;r++)for(let k=0;k<9;k++){const img=pick(posterPool).image;x.save();x.translate(k*118+rnd(-10,10),r*150+rnd(-10,10));x.rotate(rnd(-.12,.12));x.drawImage(img,0,0,130,166);x.restore();}
+    const g=x.createLinearGradient(0,0,1024,1024);g.addColorStop(0,'rgba(170,210,255,.45)');g.addColorStop(.5,'rgba(90,120,220,.25)');g.addColorStop(1,'rgba(200,170,255,.4)');x.fillStyle=g;x.fillRect(0,0,1024,1024);
+    return new THREE.CanvasTexture(c);})();
+  const bandTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=200;const x=c.getContext('2d');x.fillStyle='#ffcc14';x.fillRect(0,0,1024,200);
+    x.fillStyle='rgba(170,110,0,.25)';for(let i=0;i<1024;i+=14)x.fillRect(i,0,4,200);
+    x.textBaseline='middle';x.fillStyle='#1f5fd6';x.font='bold 54px sans-serif';x.fillText('世界の',40,96);
+    x.fillStyle='#e0202a';x.font='bold 120px sans-serif';x.fillText('ラジオ会館',230,104);
+    x.fillStyle='#1f5fd6';x.font='bold 50px sans-serif';x.fillText('秋葉原',840,120);return new THREE.CanvasTexture(c);})();
+  const pinkTex=(()=>{const c=document.createElement('canvas');c.width=640;c.height=420;const x=c.getContext('2d');x.fillStyle='#f2647e';x.fillRect(0,0,640,420);x.strokeStyle='#ffffff';x.lineWidth=8;x.strokeRect(6,6,628,408);
+    for(let i=0;i<5;i++){x.fillStyle='#fff';x.fillRect(24,24+i*76,150,66);x.drawImage(pick(posterPool).image,28,28+i*76,142,58);}
+    x.drawImage(posterPool[0].image,200,20,260,330);x.drawImage(posterPool[6].image,470,40,150,190);
+    x.fillStyle='#ffe14d';x.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?26:56;x.lineTo(400+Math.cos(a)*rr,340+Math.sin(a)*rr);}x.fill();
+    x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText('ついに発売!',545,300);x.font='bold 26px sans-serif';x.fillText('2026.12.24',545,345);return new THREE.CanvasTexture(c);})();
+  const band=mat(0xffffff,{roughness:.6}),mull=mat(0x5c6370,{roughness:.5,metalness:.3}),darkShop=mat(0x1b2530,{roughness:.3,metalness:.4,emissive:0x3a2a10,emissiveIntensity:.4});
+  // dress one face of the building: n is the outward normal, t runs along the face, len is the face width
+  const face=(cx,cz,nx,nz,len,main)=>{const ry=Math.atan2(nx,nz),tx=nz,tz=-nx,at=(o,out)=>[cx+tx*o+nx*out,cz+tz*o+nz*out];
+    const P=(tex,o,y,w,h,out)=>{const [px,pz]=at(o,out||.06);return plane(tex,px,y,pz,w,h,ry);};
+    // ground floor shop with goods racks
+    {const [px,pz]=at(0,.05);add(S,new THREE.BoxGeometry(nz?len-.4:.1,3,nz?.1:len-.4),darkShop,px,1.6,pz).castShadow=false;}
+    P(signTex('GIFT SHOP','#2a1408','#ff8a2a',512,96),-len*.2,2.6,len*.35,.7,.12);
+    for(let k=-2;k<=2;k++){const [px,pz]=at(k*len*.16,1);const r=add(S,new THREE.BoxGeometry(nz?1.4:.5,1.5,nz?.5:1.4),mat(pick([0xff8fc8,0x7fe3ff,0xffe36b,0xb7f5c8,0xd9c8ff]),{roughness:.6}),px,.75,pz);r.castShadow=false;}
+    // yellow band (on the street face it stops short for a dark panel at the far end)
+    const bandLen=main?len*.74:len;{const o=main?-(len-bandLen)/2:0;const [px,pz]=at(o,.3);add(S,new THREE.BoxGeometry(nz?bandLen:.6,3.4,nz?.6:bandLen),mat(0xffcc14,{roughness:.5}),px,4.9,pz).castShadow=false;P(bandTex,o,4.9,bandLen,3.3,.62);}
+    if(main){const o=bandLen/2+(len-bandLen)/2-len*0;const oo=len/2-(len-bandLen)/2;const [px,pz]=at(oo,.3);add(S,new THREE.BoxGeometry(nz?len-bandLen:.6,3.4,nz?.6:len-bandLen),mat(0x141618),px,4.9,pz).castShadow=false;P(signTex('BASE','#141618','#3dffa8',256,128),oo,4.9,(len-bandLen)*.8,1.6,.62);}
+    // poster floors, with the giant pink poster on the street face
+    if(main){P(pinkTex,len*.15,9.6,len*.62,5.6,.2);P(posterPool[1],-len*.36,9.4,2.8,3.6);P(posterPool[3],-len*.44+2.6,9.4,2.8,3.6);}
+    else for(let k=-2;k<=2;k++)P(pick(posterPool),k*len*.19,9.4,2.6,3.4);
+    // anime-covered windows above, cut into panes by floor bands and mullions
+    P(wallTex,0,24.5,len-.6,26,.04);
+    for(let y=11.6;y<38;y+=3.3){const [px,pz]=at(0,.18);add(S,new THREE.BoxGeometry(nz?len:.4,.35,nz?.4:len),band,px,y,pz).castShadow=false;}
+    for(let o=-len/2+.3;o<=len/2;o+=1.55){const [px,pz]=at(o,.12);add(S,new THREE.BoxGeometry(nz?.12:.25,26,nz?.25:.12),mull,px,24.5,pz).castShadow=false;}
+  };
+  face(-12,-8,1,0,16,true);   // street face
+  face(-18,0,0,1,12,false);   // cross-street face, toward the start
+  add(S,new THREE.BoxGeometry(2.4,RK.h+.2,2.4),mat(0xbfc3ca),-23,RK.h/2,-15).castShadow=false;
+  // the far end of the street: building with an orange sign bar and a screen
+  K.building(0,-82,30,10,30,0,1,lightMat);
+  plane(signTex('電気街','#ff6a10','#ffffff',1024,180),0,22,-76.9,16,2.8,0);plane(screenTex(10,5.6),0,15,-76.9,10,5.6,0);
+  [[-26,-100,58,14],[22,-104,64,16],[48,-90,50,12],[-50,-86,46,12]].forEach(([x,z,h,w])=>add(S,new THREE.BoxGeometry(w,h,w),K.glassTower,x,h/2,z).castShadow=false);
+  // lamps with hanging street banners, a blue one-way sign, a parked van
   const glow=mat(0xfff1c4,{emissive:0xffd27a,emissiveIntensity:1});W.lampMats=[glow];
-  for(const s of[-1,1])for(let z=-20;z<=22;z+=10.5){streetLamp(S,s*9.2,z,glow);W.obstacles.push({x:s*9.2,z,r:.3});}
-  W.lamps=[];[[-7,8,-4,0xff5aa8],[7,8,8,0x5ad8ff]].forEach(([x,y,z,c])=>{const l=new THREE.PointLight(c,1,30,2);l.position.set(x,y,z);S.add(l);W.lamps.push(l);});
-  W.onPhase=ph=>{W.bldMat.emissiveIntensity=ph==='day'?.2:ph==='dusk'?.5:.8;W.lamps.forEach(l=>l.intensity=ph==='day'?.3:1.6);};
-  W.tick=t=>W.signs.forEach(s=>s.m.color.setScalar(.88+.12*Math.sin(t*3+s.ph)));
-  W.bounds=[-9.6,9.6,-26,24];
+  const flagTex=[vSignTex('秋葉原','#ff7a1a','#ffffff'),vSignTex('電気街','#e6224a','#ffffff'),vSignTex('アキバ','#ffd23f','#c2142a')];
+  for(const s of[-1,1])for(let z=-20;z<=22;z+=10.5){streetLamp(S,s*9.4,z,glow);W.obstacles.push({x:s*9.4,z,r:.3});
+    plane(pick(flagTex),s*9.4-s*.35,2.2,z,.6,2.2,s>0?-Math.PI/2:Math.PI/2,true);}
+  const pole=mat(0x8a909c,{metalness:.4});add(S,new THREE.CylinderGeometry(.05,.05,3,8),pole,8.8,1.5,6);
+  const oneWay=add(S,new THREE.CylinderGeometry(.35,.35,.04,20),mat(0x1f5fd6,{emissive:0x0a2a6a,emissiveIntensity:.3}),8.8,3,6);oneWay.rotation.x=Math.PI/2;
+  add(S,new THREE.BoxGeometry(.5,.08,.06),mat(0xffffff),8.8,3,6.03);W.obstacles.push({x:8.8,z:6,r:.3});
+  const van=new THREE.Group();van.position.set(5,0,-32);S.add(van);add(van,new THREE.BoxGeometry(2,2,4.6),mat(0xf4f4f6),0,1.2,0);add(van,new THREE.BoxGeometry(1.9,.7,1),mat(0x2b3550,{roughness:.2}),0,1.7,2.1);
+  for(const sx of[-1,1])for(const sz of[-1.5,1.5]){const wl=add(van,new THREE.CylinderGeometry(.38,.38,.25,14),mat(0x1b1b22),sx*1,.38,sz);wl.rotation.z=Math.PI/2;}
+  W.lamps=[];[[-7,8,-2,0xff5aa8],[7,8,8,0x5ad8ff]].forEach(([x,y,z,c])=>{const l=new THREE.PointLight(c,1,30,2);l.position.set(x,y,z);S.add(l);W.lamps.push(l);});
+  W.onPhase=ph=>{W.bldMat.emissiveIntensity=ph==='day'?.2:ph==='dusk'?.5:.85;glassM.emissiveIntensity=ph==='day'?.1:.45;K.glassTower.emissiveIntensity=ph==='day'?.15:.5;
+    darkShop.emissiveIntensity=ph==='day'?.3:1.1;W.lamps.forEach(l=>l.intensity=ph==='day'?.3:1.6);};
+  W.tick=t=>K.tick(t,.016);
+  W.bounds=[-11.5,11.5,-26,24];
 }
 
 function buildWall(W){
@@ -760,6 +805,7 @@ function signKit(W,S,cfg){
   K.glassM=mat(0x8fb3cf,{roughness:.2,metalness:.5,emissive:0x6f9fd0,emissiveIntensity:.15});
   const sb=cfg.screenBias||.15;
   K.frameM=mat(0x111216,{roughness:.4,metalness:.5});
+  K.awningMats=[mat(0xd8322e,{roughness:.6}),mat(0xff7a1a,{roughness:.6}),mat(0x2b6be0,{roughness:.6}),mat(0xd8322e,{roughness:.6})];
   // reflective glass for skyscrapers: sky gradient with mullion lines
   K.glassTower=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#d6ebff');g.addColorStop(.5,'#6f9bd0');g.addColorStop(1,'#2a4f80');x.fillStyle=g;x.fillRect(0,0,64,256);
     x.fillStyle='rgba(20,30,50,.45)';for(let i=0;i<64;i+=8)x.fillRect(i,0,1.5,256);x.fillStyle='rgba(255,255,255,.18)';for(let j=0;j<256;j+=12)x.fillRect(0,j,64,1.2);
@@ -775,13 +821,15 @@ function signKit(W,S,cfg){
     const ry=Math.atan2(nx,nz),fx=cx+nx*(d/2+.06),fz=cz+nz*(d/2+.06),tx=nz,tz=-nx;
     const at=(off,y,ww,hh,tex)=>K.plane(tex,fx+tx*off,y,fz+tz*off,ww,hh,ry);
     at(0,2.3,w*.92,1.5,pick(hPool));
+    if(cfg.awnings){const aw=add(S,new THREE.BoxGeometry(nz?w*.88:1.5,.14,nz?1.5:w*.88),pick(K.awningMats),fx+nx*.75,3.25,fz+nz*.75);aw.castShadow=false;}
+    const mix=cfg.mix||[sb,.25,.25,.15],c1=mix[0],c2=c1+mix[1],c3=c2+mix[2],c4=c3+mix[3];
     let y=4.5,items=0;const maxItems=cfg.maxItems||99;
     while(y<h-4&&items++<maxItems){const r=Math.random();
-      if(r<sb){const sh=Math.min(cfg.bigScreens?11:5,h-y-1);if(cfg.frames)K.framedScreen(fx,fz,nx,nz,y+sh/2,w*.86,sh);else at(0,y+sh/2,w*.9,sh,K.screenTex(w*.9,sh));y+=sh+(cfg.frames?.9:.6);}
-      else if(r<sb+.25){const ph=Math.min(6.5,h-y-1);at(rnd(-w*.15,w*.15),y+ph/2,ph*.78,ph,pick(posterPool));y+=ph+.8;}
-      else if(r<sb+.5){const ah=Math.min(cfg.bigScreens?6:4.2,h-y-1);at(rnd(-w*.05,w*.05),y+ah/2,Math.min(w*.9,ah*1.5),ah,pick(adPool));y+=ah+.8;}
-      else if(r<sb+.65){at(0,y+.7,w*.8,1.3,pick(hPool));y+=2.2;}
-      else y+=3;}
+      if(r>=c4){y+=3;continue;}
+      if(r<c1){const sh=Math.min(cfg.bigScreens?11:5,h-y-1);if(cfg.frames)K.framedScreen(fx,fz,nx,nz,y+sh/2,w*.86,sh);else at(0,y+sh/2,w*.9,sh,K.screenTex(w*.9,sh));y+=sh+(cfg.frames?.9:.6);}
+      else if(r<c2){const ph=Math.min(cfg.bigPosters?8:6.5,h-y-1);at(rnd(-w*.15,w*.15),y+ph/2,ph*.78,ph,pick(posterPool));y+=ph+.8;}
+      else if(r<c3){const ah=Math.min(cfg.bigScreens?6:4.2,h-y-1);at(rnd(-w*.05,w*.05),y+ah/2,Math.min(w*.9,ah*1.5),ah,pick(adPool));y+=ah+.8;}
+      else{at(0,y+.7,w*.8,1.3,pick(hPool));y+=2.2;}}
     if(Math.random()<(cfg.vChance??.8)){const vx=fx+tx*(w/2-.6)+nx*.8,vz=fz+tz*(w/2-.6)+nz*.8;K.plane(pick(vPool),vx,rnd(6,Math.max(7,h-6)),vz,1.4,6,Math.atan2(tx,tz),true);}
     if(Math.random()<(cfg.roofChance??.55)){const bw2=w*.85,bh=rnd(3,4.5),rx=cx+nx*(d/2-1),rz=cz+nz*(d/2-1);
       for(const s of[-1,1])add(S,new THREE.BoxGeometry(.15,bh+1,.15),mat(0x6a6f7a),rx+tx*s*bw2*.4,h+(bh+1)/2,rz+tz*s*bw2*.4).castShadow=false;
@@ -855,7 +903,7 @@ const CITIES={
   namsan:{name:'서울 · 남산타워',sub:'N서울타워 아래 사랑의 자물쇠 광장',tz:'Asia/Seoul',build:buildNamsan,start:[0,13],yaw:0},
   nyc:{name:'뉴욕 · 타임스퀘어',sub:'빨간 계단 앞 광장',tz:'America/New_York',build:buildNYC,start:[0,12],yaw:0,pitch:.2},
   liberty:{name:'뉴욕 · 자유의 여신상',sub:'리버티섬 여신상 앞 광장',tz:'America/New_York',build:buildLiberty,start:[0,13],yaw:0},
-  akiba:{name:'도쿄 · 아키하바라',sub:'간판 가득한 전자상가 큰길',tz:'Asia/Tokyo',build:buildAkiba,start:[0,12],yaw:0},
+  akiba:{name:'도쿄 · 아키하바라',sub:'간판 가득한 전자상가 큰길',tz:'Asia/Tokyo',build:buildAkiba,start:[3,13],yaw:.5,pitch:.2},
   shibuya:{name:'도쿄 · 시부야 스크램블',sub:'사방에서 건너는 교차로 한가운데',tz:'Asia/Tokyo',build:buildShibuya,start:[0,14],yaw:0},
   shanghai:{name:'상하이 · 와이탄',sub:'황푸강 건너 루자쭈이 스카이라인',tz:'Asia/Shanghai',build:buildShanghai,start:[0,9],yaw:0},
   wall:{name:'베이징 · 만리장성',sub:'산등성이를 따라 걷는 성벽 위',tz:'Asia/Shanghai',build:buildWall,start:[0,14],yaw:0},
